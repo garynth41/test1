@@ -1,0 +1,22 @@
+name: Validate Structure & Update Dashboard
+on:
+  push:
+    branches: [main]
+    paths: ["courses/**", "scripts/update_dashboard.py", "README.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: python scripts/update_dashboard.py
+      - run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add README.md
+          git diff --staged --quiet || git commit -m "chore: auto-update courses dashboard [skip ci]"
+          git push
